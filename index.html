@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VoltFix — Gestão de Serviços Elétricos & Manutenção</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/print.css">
+</head>
+<body>
+
+<header class="topbar" id="bar">
+  <div class="row" style="gap:10px">
+    <button type="button" class="s" id="bMenu" hidden aria-label="Abrir ou recolher menu" style="padding:7px 11px">☰</button>
+    <div class="brand" id="brandHome">
+      <span class="brand-ico">⚡</span>
+      <span>VoltFix</span>
+    </div>
+  </div>
+  <div class="top-r">
+    <span class="pill-emp" id="hdrNeg" hidden></span>
+    <button type="button" class="s" id="bTema" aria-label="Alternar tema" style="padding:7px 11px">☾</button>
+  </div>
+</header>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside id="side" aria-label="Menu de funções" aria-hidden="true">
+  <div class="sideHd">
+    <div class="sideT">Menu</div>
+    <button id="pinBtn" type="button" title="Fixar menu" aria-label="Fixar ou desafixar o menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z"/></svg>
+    </button>
+  </div>
+  <nav id="navTop">
+    <button type="button" class="navi on" id="nHub">⚡ Painel Operacional</button>
+    <button type="button" class="navi" id="nAg">📅 Agenda Técnica</button>
+    <button type="button" class="navi" id="nOrc">📋 Orçamentos</button>
+    <button type="button" class="navi" id="nCli">🏢 Clientes</button>
+    <button type="button" class="navi" id="nProc">🧰 Serviços &amp; Materiais</button>
+    <button type="button" class="navi" id="nFin">💰 Financeiro &amp; Relatórios</button>
+    <button type="button" class="navi" id="nFiscal">🧾 Notas Fiscais (NFS-e)</button>
+  </nav>
+  <nav id="navBot" style="border-top:1px solid var(--bd);padding-top:8px">
+    <button type="button" class="navi" id="nCfg">⚙️ Configurações</button>
+  </nav>
+</aside>
+<button id="sideTg" type="button" title="Abrir menu" aria-label="Abrir ou recolher o menu de funções">‹</button>
+
+<div class="layout">
+  <!-- LOGIN -->
+  <main id="vLogin" class="auth-wrap">
+    <div class="card">
+      <div style="text-align:center;margin-bottom:12px">
+        <span class="brand-ico" style="margin:0 auto 8px;width:44px;height:44px;font-size:22px">⚡</span>
+        <h1 style="margin:0">VoltFix</h1>
+        <p class="sub" style="margin:4px 0 0">Gestão completa para Elétrica, Manutenção e Reparos</p>
+      </div>
+      <label class="lb">Usuário<input id="lUser" autocomplete="username" placeholder="Ex.: 123"></label>
+      <label class="lb">Senha<input id="lPass" type="password" autocomplete="current-password" placeholder="Ex.: 123"></label>
+      <div class="err" id="lErr"></div>
+      <div class="btns" style="justify-content:space-between">
+        <button type="button" class="s" id="bReg">Criar conta da empresa</button>
+        <button type="button" class="p" id="bLogin">Entrar</button>
+      </div>
+      <div class="note" style="margin-top:12px;text-align:center">Acesso demo imediato: usuário <b>123</b> e senha <b>123</b>.</div>
+    </div>
+  </main>
+
+  <!-- CADASTRO PASSO 1 -->
+  <main id="vReg" class="auth-wrap" hidden>
+    <div class="card">
+      <h1>Cadastrar empresa</h1>
+      <p class="sub">Crie o acesso administrativo da sua equipe técnica.</p>
+      <label class="lb">Nome fantasia da empresa<input id="rNeg" placeholder="Ex.: VoltFix Serviços Elétricos"></label>
+      <label class="lb">Usuário de acesso<input id="rUser" placeholder="letras minúsculas e números"></label>
+      <label class="lb">Senha (mín. 6 caracteres)<input id="rPass" type="password"></label>
+      <div class="err" id="rErr"></div>
+      <div class="btns" style="justify-content:space-between">
+        <button type="button" class="s" id="rBack">← Voltar</button>
+        <button type="button" class="p" id="rGo">Continuar →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- CADASTRO PASSO 2 (ENDEREÇO & HORÁRIOS) -->
+  <main id="vReg2" hidden>
+    <div class="card">
+      <h1>Base operacional e horários</h1>
+      <p class="sub">Informe o endereço da empresa e configure a matriz semanal de atendimento.</p>
+      <div id="sLocW"></div>
+      <div style="margin-top:14px">
+        <b>Horário de funcionamento</b>
+        <div id="sEd"></div>
+      </div>
+      <div class="err" id="sErr"></div>
+      <div class="btns"><button type="button" class="p" id="sGo">Concluir e abrir painel</button></div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD OPERACIONAL -->
+  <main id="vHub" hidden>
+    <h1>Painel Operacional</h1>
+    <p class="sub" id="dashSub">Visão em tempo real da equipe em campo, visitas do dia e financeiro.</p>
+
+    <div class="kpi-grid" id="dashKpis"></div>
+
+    <div class="quick-bar">
+      <button type="button" class="p" id="qNewOrc">+ Novo orçamento</button>
+      <button type="button" class="s" id="qNewAg">+ Agendar visita</button>
+      <button type="button" class="s" id="qNewCli">+ Novo cliente</button>
+    </div>
+
+    <div class="alert-box" id="dashAlertas" hidden></div>
+
+    <h2>Roteiro de visitas de hoje</h2>
+    <div id="dashRoteiro"></div>
+  </main>
+
+  <!-- AGENDA MULTI-TÉCNICO -->
+  <main id="vAg" hidden>
+    <div class="top">
+      <div>
+        <h1 style="margin:0">Agenda Técnica</h1>
+        <p class="sub" id="msg" style="margin:2px 0 0"></p>
+      </div>
+      <div class="seg">
+        <button type="button" id="agModoTec" class="on">Por Técnico</button>
+        <button type="button" id="agModoAll">Equipe Completa</button>
+      </div>
+    </div>
+
+    <div class="card row" style="justify-content:space-between">
+      <label class="lb" style="margin:0;flex:1 1 180px">Data<input id="data" type="date"></label>
+      <label class="lb" id="agProfWrap" style="margin:0;flex:2 1 240px">Técnico<select id="prof"></select></label>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div class="leg">
+      <span>⬜ Horário disponível</span>
+      <span>⬛ Ocupado / Agendado (toque para ver detalhes ou preencher OS)</span>
+    </div>
+  </main>
+
+  <!-- ORÇAMENTOS -->
+  <main id="vOrc" hidden>
+    <div class="top">
+      <div>
+        <h1 style="margin:0">Orçamentos</h1>
+        <p class="sub" style="margin:2px 0 0">Propostas com mão de obra, materiais do catálogo, impressão A4 e envio por WhatsApp.</p>
+      </div>
+      <button type="button" class="p" id="bNewOrc">+ Novo orçamento</button>
+    </div>
+    <div class="card dg">
+      <input id="orcBusca" type="search" placeholder="Buscar por número, cliente ou serviço…" style="margin:0">
+      <select id="orcFiltroSt" style="margin:0">
+        <option value="">Todos os status</option>
+        <option value="rascunho">Rascunho</option>
+        <option value="enviado">Enviado</option>
+        <option value="aprovado">Aprovado</option>
+        <option value="recusado">Recusado</option>
+      </select>
+    </div>
+    <div id="orcl"></div>
+  </main>
+
+  <!-- CLIENTES -->
+  <main id="vCli" hidden>
+    <div class="top">
+      <div>
+        <h1 style="margin:0">Clientes</h1>
+        <p class="sub" style="margin:2px 0 0">Cadastro residencial e predial com validação de CPF/CNPJ e CEP.</p>
+      </div>
+      <button type="button" class="p" id="bNewCli">+ Novo cliente</button>
+    </div>
+    <div class="card">
+      <input id="cbusca" type="search" placeholder="Buscar por nome, síndico/contato, CPF/CNPJ ou endereço…" style="margin:0">
+    </div>
+    <div id="clil"></div>
+  </main>
+
+  <!-- CATÁLOGO UNIFICADO: SERVIÇOS & MATERIAIS -->
+  <main id="vProc" hidden>
+    <div class="top">
+      <div>
+        <h1 style="margin:0">Catálogo: Serviços &amp; Materiais</h1>
+        <p class="sub" style="margin:2px 0 0">Tabela de mão de obra e componentes/kits frequentes para inserir com 1 clique.</p>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" class="p" id="tbCatSrv">Serviços</button>
+        <button type="button" class="s" id="tbCatMat">Materiais &amp; Kits</button>
+      </div>
+    </div>
+
+    <div id="tpCatSrv">
+      <div class="btns" style="margin:0 0 12px;justify-content:flex-start">
+        <button type="button" class="p" id="bNewProc">+ Novo serviço</button>
+      </div>
+      <div id="plist"></div>
+    </div>
+
+    <div id="tpCatMat" hidden>
+      <div class="btns" style="margin:0 0 12px;justify-content:flex-start">
+        <button type="button" class="p" id="bNewMat">+ Novo material / kit</button>
+      </div>
+      <div id="mlist"></div>
+    </div>
+  </main>
+
+  <!-- FINANCEIRO & RELATÓRIOS -->
+  <main id="vFin" hidden>
+    <div class="top">
+      <div>
+        <h1 style="margin:0">Financeiro &amp; Relatórios</h1>
+        <p class="sub" id="finResumo" style="margin:2px 0 0"></p>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" class="p" id="tbFinCob">Cobranças</button>
+        <button type="button" class="s" id="tbFinRel">Relatórios &amp; CSV</button>
+      </div>
+    </div>
+
+    <div id="tpFinCob">
+      <div class="card dg">
+        <input id="finBusca" type="search" placeholder="Buscar por cliente ou descrição…" style="margin:0">
+        <select id="finFiltro" style="margin:0">
+          <option value="">Todas as cobranças</option>
+          <option value="aberto">Em aberto</option>
+          <option value="pago">Pagas</option>
+        </select>
+        <button type="button" class="p" id="bNewCob">+ Nova cobrança</button>
+      </div>
+      <div id="finl"></div>
+    </div>
+
+    <div id="tpFinRel" hidden>
+      <div class="btns" style="margin:0 0 12px;justify-content:flex-end">
+        <button type="button" class="p" id="bExpCsv">Exportar CSV (Excel)</button>
+      </div>
+      <div id="relBody"></div>
+    </div>
+  </main>
+
+  <!-- FISCAL NFS-e (FOCUSNFE) -->
+  <main id="vFiscal" hidden>
+    <div class="top">
+      <div>
+        <h1 style="margin:0">Notas Fiscais de Serviço (NFS-e)</h1>
+        <p class="sub" style="margin:2px 0 0">Emissão e transmissão via FocusNFE (configure os dados tributários em Configurações).</p>
+      </div>
+      <button type="button" class="p" id="bNewNfse">+ Nova NFS-e</button>
+    </div>
+    <div id="nfsel"></div>
+  </main>
+
+  <!-- CONFIGURAÇÕES -->
+  <main id="vCfg" hidden>
+    <div class="top"><button type="button" class="s" data-back>← Painel</button></div>
+    <h1>Configurações e preferências</h1>
+    <p class="sub">Navegue rapidamente pelas seções, filtre campos ou recolha os blocos que não estiver editando.</p>
+
+    <div class="card cfg-nav">
+      <div class="cfg-search-row">
+        <input id="cfgBusca" type="search" placeholder="Filtrar opções (ex.: CNPJ, CEP, ISS, IBGE, técnico, horário, feriado, senha…)" autocomplete="off">
+        <div class="cfg-bulk">
+          <button type="button" class="s" id="cfgExpandAll">Expandir tudo</button>
+          <button type="button" class="s" id="cfgCollapseAll">Recolher tudo</button>
+        </div>
+      </div>
+      <div class="cfg-pills" id="cfgPills" role="navigation" aria-label="Atalhos das configurações">
+        <button type="button" class="cfg-pill on" data-cfg-jump="secEmpresa">Empresa</button>
+        <button type="button" class="cfg-pill" data-cfg-jump="secFiscal">Fiscal NFS-e</button>
+        <button type="button" class="cfg-pill" data-cfg-jump="secEquipe">Equipe Técnica</button>
+        <button type="button" class="cfg-pill" data-cfg-jump="secHorario">Horários</button>
+        <button type="button" class="cfg-pill" data-cfg-jump="secAparencia">Aparência</button>
+        <button type="button" class="cfg-pill" data-cfg-jump="secConta">Conta e Sessão</button>
+      </div>
+      <div class="note" id="cfgBuscaEmpty" hidden style="margin-top:8px">Nenhuma opção encontrada para este filtro.</div>
+    </div>
+
+    <details class="card cfg-sec" id="secEmpresa" data-keywords="empresa emitente nome fantasia razao social cnpj telefone whatsapp endereco cep rua bairro cidade estado" open>
+      <summary class="cfg-hd">
+        <div>
+          <b>Dados da empresa (Emitente)</b>
+          <small id="sumEmpresa">Nome, CNPJ, telefone e endereço da base</small>
+        </div>
+        <span class="cfg-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="cfg-body">
+        <label class="lb">Nome fantasia / Empresa<input id="cNeg" autocomplete="organization"></label>
+        <label class="lb">Razão Social<input id="cRazao" autocomplete="off"></label>
+        <div class="dg">
+          <label class="lb">CNPJ<input id="cCnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label>
+          <label class="lb">Telefone / WhatsApp<input id="cTel" type="tel" autocomplete="tel"></label>
+        </div>
+        <div id="cLocW"></div>
+        <div class="err" id="cdErr"></div>
+        <div class="btns"><button type="button" class="p" id="cdOk">Salvar dados</button></div>
+      </div>
+    </details>
+
+    <details class="card cfg-sec" id="secFiscal" data-keywords="fiscal nfse nota focusnfe ambiente homologacao producao protocolo inscricao municipal ibge lc 116 cnae aliquota iss regime tributario simples endpoint" open>
+      <summary class="cfg-hd">
+        <div>
+          <b>Configuração Fiscal NFS-e (FocusNFE)</b>
+          <small id="sumFiscal">Parâmetros tributários, ISS e ambiente de emissão</small>
+        </div>
+        <span class="cfg-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="cfg-body">
+        <div class="note">Preencha os dados tributários para emissão de NFS-e. O token privado da API deve ficar na variável <code>FOCUSNFE_TOKEN</code> do servidor (<code>/api/focusnfe</code>).</div>
+        <div class="dg">
+          <label class="lb">Ambiente FocusNFE<select id="fAmb"><option value="homologacao">Homologação (Testes)</option><option value="producao">Produção (Validade Jurídica)</option></select></label>
+          <label class="lb">Protocolo / Formato de Envio<select id="fProto"><option value="html_form">HTML Form / HTTP POST (/api/focusnfe)</option><option value="json">JSON REST (/api/focusnfe)</option></select></label>
+        </div>
+        <div class="dg">
+          <label class="lb">Inscrição Municipal<input id="fIm" autocomplete="off"></label>
+          <label class="lb">Código Município IBGE<input id="fIbge" inputmode="numeric" maxlength="7" placeholder="Ex.: 3550308"></label>
+        </div>
+        <div class="dg">
+          <label class="lb">Item Lista Serviço (LC 116)<input id="fItemLc" placeholder="Ex.: 14.01 ou 07.02"></label>
+          <label class="lb">CNAE Principal<input id="fCnae" placeholder="Ex.: 4321500"></label>
+        </div>
+        <div class="dg">
+          <label class="lb">Alíquota ISS (%)<input id="fAliq" type="number" step="0.01" min="0" max="5" placeholder="Ex.: 2.00"></label>
+          <label class="lb">Regime Tributário<select id="fRegime"><option value="1">Simples Nacional / MEI</option><option value="2">Simples Nacional - Excesso</option><option value="3">Regime Normal (Lucro Presumido/Real)</option></select></label>
+        </div>
+        <label class="lb">Endpoint do Proxy Serverless<input id="fEndpoint" value="/api/focusnfe" placeholder="/api/focusnfe"></label>
+        <div class="err" id="fCfgErr"></div>
+        <div class="btns"><button type="button" class="p" id="fCfgOk">Salvar parâmetros fiscais</button></div>
+      </div>
+    </details>
+
+    <details class="card cfg-sec" id="secEquipe" data-keywords="equipe tecnica eletricista tecnico profissional cargo crea crt jornada" open>
+      <summary class="cfg-hd">
+        <div>
+          <b>Equipe Técnica</b>
+          <small id="sumEquipe">Eletricistas, técnicos e jornadas individuais</small>
+        </div>
+        <span class="cfg-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="cfg-body">
+        <div class="note">Cadastre os eletricistas e técnicos, registro CRT/CREA e jornada de trabalho individual.</div>
+        <div id="pfl" style="margin-top:8px"></div>
+        <div class="btns" style="justify-content:flex-start"><button type="button" class="p" id="bNewPf">+ Novo técnico</button></div>
+      </div>
+    </details>
+
+    <details class="card cfg-sec" id="secHorario" data-keywords="horario funcionamento abertura fechamento turno almoco intervalo dias semana expediente feriado excecao plantao" open>
+      <summary class="cfg-hd">
+        <div>
+          <b>Horário de funcionamento</b>
+          <small id="sumHorario">Matriz semanal de turnos, presets e exceções/feriados</small>
+        </div>
+        <span class="cfg-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="cfg-body">
+        <div id="cEd"></div>
+        <div class="err" id="cErr"></div>
+        <div class="btns"><button type="button" class="p" id="cSave">Salvar horário</button></div>
+      </div>
+    </details>
+
+    <details class="card cfg-sec" id="secAparencia" data-keywords="aparencia tema claro escuro automatico modo cores" open>
+      <summary class="cfg-hd">
+        <div>
+          <b>Aparência</b>
+          <small id="sumAparencia">Modo claro, escuro ou automático do sistema</small>
+        </div>
+        <span class="cfg-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="cfg-body">
+        <label class="lb" style="margin-top:0">Modo de cores<select id="cTema"><option value="auto">Automático (seguir o aparelho)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+      </div>
+    </details>
+
+    <details class="card cfg-sec" id="secConta" data-keywords="conta senha alterar seguranca demo restaurar sessao sair logout" open>
+      <summary class="cfg-hd">
+        <div>
+          <b>Conta e Sessão</b>
+          <small>Alteração de senha, restauração demo e encerramento de sessão</small>
+        </div>
+        <span class="cfg-chev" aria-hidden="true">▾</span>
+      </summary>
+      <div class="cfg-body">
+        <label class="lb" style="margin-top:0">Senha atual<input id="cpA" type="password" autocomplete="current-password"></label>
+        <label class="lb">Nova senha<input id="cpN" type="password" autocomplete="new-password"></label>
+        <div class="err" id="cpErr"></div>
+        <div class="btns" style="justify-content:space-between;flex-wrap:wrap">
+          <div class="row" style="gap:6px">
+            <button type="button" class="s" id="bLogout">Sair da conta</button>
+            <button type="button" class="s" id="bDemoReset">Restaurar exemplos demo</button>
+          </div>
+          <button type="button" class="p" id="cpOk">Alterar senha</button>
+        </div>
+      </div>
+    </details>
+  </main>
+</div>
+
+<!-- ================= MODAIS ================= -->
+
+<!-- Modal Novo Agendamento -->
+<dialog id="dlg">
+  <h2>Agendar visita técnica</h2>
+  <p class="note" id="info"></p>
+  <label class="lb">Selecionar cliente cadastrado<select id="agCli"></select></label>
+  <label class="lb">Nome do cliente / Condomínio<input id="nome"></label>
+  <div class="dg">
+    <label class="lb">Telefone / WhatsApp<input id="agTel" type="tel"></label>
+    <label class="lb">Serviço do catálogo<select id="proc"></select></label>
+  </div>
+  <label class="lb">Vincular orçamento aprovado (opcional)<select id="agOrc"></select></label>
+  <label class="lb">Endereço do atendimento<input id="agLocal"></label>
+  <div class="dg">
+    <label class="lb">Duração estimada (min)<input id="agDur" type="number" step="30" min="30" value="60"></label>
+    <label class="lb">Mão de obra estimada (R$)<input id="agPreco" type="number" step="0.01" min="0"></label>
+  </div>
+  <div class="err" id="derr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="close">Fechar</button>
+    <button type="button" class="p" id="ok">Confirmar agendamento</button>
+  </div>
+</dialog>
+
+<!-- Modal Detalhes da Visita -->
+<dialog id="dlg2">
+  <h2>Detalhes da visita</h2>
+  <div id="d2Body"></div>
+  <div class="btns" style="justify-content:space-between">
+    <button type="button" class="danger" id="d2Cancel">Cancelar visita</button>
+    <div class="row" style="gap:6px">
+      <button type="button" class="s" id="d2Close">Fechar</button>
+      <button type="button" class="p" id="d2Concluir">Concluir</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Modal Ordem de Serviço (OS NR-10 / A4) -->
+<dialog id="dlgOS" class="wide">
+  <div class="print-area">
+    <div class="a4-hd" id="osHeaderPrint"></div>
+    <div class="note" id="osCliInfo" style="color:var(--tx)"></div>
+
+    <div class="lb">Checklist de Segurança NR-10</div>
+    <div class="nr10-chips" id="osNr10"></div>
+
+    <label class="lb">Diagnóstico Técnico Encontrado<textarea id="osDiag" rows="2" placeholder="Descreva a falha, medições de tensão/corrente, circuito afetado…"></textarea></label>
+    <label class="lb">Serviço Executado<textarea id="osExec" rows="2" placeholder="Descreva os procedimentos realizados e testes finais…"></textarea></label>
+
+    <div class="lb">Materiais e Componentes Utilizados</div>
+    <div class="row no-print" style="margin:6px 0">
+      <select id="osSelMat" style="flex:1;margin:0"></select>
+      <button type="button" class="s" id="osAddMat">+ Linha avulsa</button>
+    </div>
+    <div id="osWrapMat"></div>
+
+    <div class="dg">
+      <label class="lb">Valor Mão de Obra (R$)<input id="osMao" type="number" step="0.01" min="0"></label>
+      <label class="lb">Garantia do Serviço<input id="osGarantia" value="90 dias"></label>
+    </div>
+    <div class="note" id="osTotTxt" style="font-size:14px;color:var(--tx)"></div>
+  </div>
+  <div class="err" id="osErr"></div>
+  <div class="btns no-print" style="justify-content:space-between">
+    <button type="button" class="s" id="osPrint">🖨 Imprimir / PDF A4</button>
+    <div class="row" style="gap:6px">
+      <button type="button" class="s" id="osClose">Fechar</button>
+      <button type="button" class="p" id="osSave">Salvar OS e Concluir</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Modal Orçamento -->
+<dialog id="dlgOrc" class="wide">
+  <h2 id="oTitle">Novo orçamento</h2>
+  <label class="lb">Cliente cadastrado<select id="oCliSel"></select></label>
+  <div class="dg">
+    <label class="lb">Nome do cliente / Condomínio<input id="oCliNome"></label>
+    <label class="lb">CPF / CNPJ<input id="oCliDoc"></label>
+    <label class="lb">WhatsApp<input id="oCliTel" type="tel"></label>
+  </div>
+  <label class="lb">Endereço do serviço<input id="oCliLocal"></label>
+  <div class="dg">
+    <label class="lb">Título / Escopo da proposta<input id="oTitulo" placeholder="Ex.: Adequação de Quadro Elétrico (QDC)"></label>
+    <label class="lb">Status<select id="oStatus"><option value="rascunho">Rascunho</option><option value="enviado">Enviado</option><option value="aprovado">Aprovado</option><option value="recusado">Recusado</option></select></label>
+  </div>
+  <div class="dg">
+    <label class="lb">Prazo de execução<input id="oPrazo" value="1 dia útil"></label>
+    <label class="lb">Validade (dias)<input id="oVal" type="number" min="1" value="15"></label>
+  </div>
+
+  <div class="lb">Serviços / Mão de Obra</div>
+  <div class="row" style="margin:6px 0">
+    <select id="oSelSrv" style="flex:1;margin:0"></select>
+    <button type="button" class="s" id="oAddMao">+ Serviço avulso</button>
+  </div>
+  <div id="oWrapMao"></div>
+
+  <div class="lb">Materiais &amp; Kits (opcional)</div>
+  <div class="row" style="margin:6px 0">
+    <select id="oSelMat" style="flex:1;margin:0"></select>
+    <button type="button" class="s" id="oAddMat">+ Material avulso</button>
+  </div>
+  <div id="oWrapMat"></div>
+
+  <label class="lb">Observações técnicas / Condições de pagamento<textarea id="oObs" rows="2"></textarea></label>
+  <div class="note" id="oTotRes" style="font-size:14px;color:var(--tx)"></div>
+  <div class="err" id="oErr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="oClose">Cancelar</button>
+    <button type="button" class="p" id="oOk">Salvar orçamento</button>
+  </div>
+</dialog>
+
+<!-- Modal Impressão A4 Orçamento -->
+<dialog id="dlgOrcPrint" class="wide">
+  <div class="print-area" id="orcPrintBody"></div>
+  <div class="btns no-print">
+    <button type="button" class="s" id="opClose">Fechar</button>
+    <button type="button" class="p" id="opImprimir">🖨 Imprimir / Salvar PDF A4</button>
+  </div>
+</dialog>
+
+<!-- Modal Cliente -->
+<dialog id="dlgCli">
+  <h2 id="clTitle">Novo cliente</h2>
+  <div class="dg">
+    <label class="lb">Tipo<select id="clTipo"><option value="PF">Pessoa Física (CPF)</option><option value="PJ">Empresa / Condomínio (CNPJ)</option></select></label>
+    <label class="lb"><span id="clDocLbl">CPF</span><input id="clDoc" inputmode="numeric"></label>
+  </div>
+  <label class="lb">Nome completo / Razão Social<input id="clNome"></label>
+  <div class="dg">
+    <label class="lb">Pessoa de contato (Síndico / Gestor)<input id="clCont"></label>
+    <label class="lb">Telefone / WhatsApp<input id="clTel" type="tel"></label>
+  </div>
+  <label class="lb">E-mail<input id="clEmail" type="email"></label>
+  <div id="clLocW"></div>
+  <label class="lb">Observações técnicas do local (acesso, padrão de entrada)<textarea id="clObs" rows="2"></textarea></label>
+  <div class="err" id="clErr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="clClose">Cancelar</button>
+    <button type="button" class="p" id="clOk">Salvar cliente</button>
+  </div>
+</dialog>
+
+<!-- Modal Serviço -->
+<dialog id="dlg3">
+  <h2 id="d3title">Novo serviço</h2>
+  <label class="lb">Nome do serviço<input id="fNome"></label>
+  <div class="dg">
+    <label class="lb">Categoria<input id="fCat" placeholder="Ex.: Quadros Elétricos"></label>
+    <label class="lb">Duração estimada (horas)<input id="fDur" type="number" step="0.5" min="0.5" value="1"></label>
+  </div>
+  <div class="dg">
+    <label class="lb">Valor Mão de Obra (R$)<input id="fPreco" type="number" step="0.01" min="0"></label>
+    <label class="lb">Cor na agenda<input id="fCor" type="color" value="#d97706" style="height:40px;padding:4px"></label>
+  </div>
+  <label class="lb">Descrição técnica<textarea id="fDesc" rows="2"></textarea></label>
+  <div class="err" id="d3err"></div>
+  <div class="btns">
+    <button type="button" class="s" id="d3close">Cancelar</button>
+    <button type="button" class="p" id="d3ok">Salvar serviço</button>
+  </div>
+</dialog>
+
+<!-- Modal Material / Kit -->
+<dialog id="dlgMat">
+  <h2 id="mTitle">Novo material / kit</h2>
+  <label class="lb">Descrição do material ou kit<input id="mNome" placeholder="Ex.: Disjuntor DIN Bipolar 32A Curva C"></label>
+  <div class="dg">
+    <label class="lb">Unidade<input id="mUn" value="un" placeholder="un, m, kit, pct"></label>
+    <label class="lb">Preço unitário (R$)<input id="mPreco" type="number" step="0.01" min="0"></label>
+  </div>
+  <div class="err" id="mErr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="mClose">Cancelar</button>
+    <button type="button" class="p" id="mOk">Salvar material</button>
+  </div>
+</dialog>
+
+<!-- Modal Técnico -->
+<dialog id="dlgPf" class="wide">
+  <h2 id="pfTitle">Novo técnico</h2>
+  <div class="dg">
+    <label class="lb">Nome do técnico<input id="pfN"></label>
+    <label class="lb">Especialidade / Cargo<input id="pfC" placeholder="Ex.: Eletricista Predial"></label>
+  </div>
+  <div class="dg">
+    <label class="lb">Registro CRT / CREA (opcional)<input id="pfCrea" placeholder="Ex.: CRT-SP 948120"></label>
+    <label class="lb">Telefone / WhatsApp<input id="pfTel" type="tel"></label>
+  </div>
+  <label class="row" style="margin-top:12px;cursor:pointer">
+    <input type="checkbox" id="pfUsa" checked style="width:auto;margin:0">
+    <span>Seguir o mesmo horário de funcionamento da empresa</span>
+  </label>
+  <div id="pfEd" hidden style="margin-top:10px"></div>
+  <div class="err" id="pfErr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="pfClose">Cancelar</button>
+    <button type="button" class="p" id="pfOk">Salvar técnico</button>
+  </div>
+</dialog>
+
+<!-- Modal Cobrança -->
+<dialog id="dlgCob">
+  <h2 id="cbTitle">Nova cobrança</h2>
+  <label class="lb">Cliente cadastrado<select id="cbCliSel"></select></label>
+  <div class="dg">
+    <label class="lb">Cliente<input id="cbCli"></label>
+    <label class="lb">CPF / CNPJ<input id="cbDoc"></label>
+  </div>
+  <label class="lb">Descrição do serviço<input id="cbDesc"></label>
+  <div class="dg">
+    <label class="lb">Data<input id="cbData" type="date"></label>
+    <label class="lb">Mão de obra (R$)<input id="cbMao" type="number" step="0.01" min="0"></label>
+    <label class="lb">Materiais (R$)<input id="cbMat" type="number" step="0.01" min="0" value="0"></label>
+  </div>
+  <label class="row" style="margin-top:8px;cursor:pointer">
+    <input type="checkbox" id="cbIncMat" checked style="width:auto;margin:0">
+    <span>Somar valor dos materiais na cobrança ao cliente</span>
+  </label>
+  <div class="dg">
+    <label class="lb">Forma de pagamento<select id="cbForma"><option>Pix</option><option>Cartão de Crédito</option><option>Cartão de Débito</option><option>Boleto / Transferência</option><option>Dinheiro</option></select></label>
+    <label class="lb">Parcelas<input id="cbParc" type="number" min="1" max="24" value="1"></label>
+    <label class="lb">Status<select id="cbStatus"><option value="aberto">Em aberto</option><option value="pago">Pago</option></select></label>
+  </div>
+  <div class="note" id="cbTotTxt" style="font-size:14px;color:var(--tx)"></div>
+  <div class="err" id="cbErr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="cbClose">Cancelar</button>
+    <button type="button" class="p" id="cbOk">Salvar cobrança</button>
+  </div>
+</dialog>
+
+<!-- Modal NFS-e -->
+<dialog id="dlgNfse">
+  <h2>Emitir NFS-e (FocusNFE)</h2>
+  <input type="hidden" id="nfCobId">
+  <label class="lb">Tomador do Serviço (Cliente / Razão Social)<input id="nfCli"></label>
+  <div class="dg">
+    <label class="lb">CPF / CNPJ do Tomador<input id="nfDoc"></label>
+    <label class="lb">Valor do Serviço (Base ISS - R$)<input id="nfVal" type="number" step="0.01" min="0.01"></label>
+  </div>
+  <label class="lb">Discriminação dos Serviços (LC 116)<textarea id="nfDisc" rows="3"></textarea></label>
+  <div class="err" id="nfErr"></div>
+  <div class="btns">
+    <button type="button" class="s" id="nfClose">Cancelar</button>
+    <button type="button" class="p" id="nfOk">Gerar e Transmitir NFS-e</button>
+  </div>
+</dialog>
+
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cadastros.js"></script>
+<script src="js/orcamentos.js"></script>
+<script src="js/agenda.js"></script>
+<script src="js/financeiro.js"></script>
+<script src="js/fiscal.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
